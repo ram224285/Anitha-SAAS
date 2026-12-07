@@ -1,6 +1,7 @@
 "use client";
-// Browser voice conversation with an ElevenLabs agent (WebRTC). The API key stays on the server:
-// we ask /api/agent-token for a short-lived conversation token.
+// Browser voice conversation with an ElevenLabs agent. The API key stays on the server:
+// we ask /api/agent-token for a short-lived signed URL. WebSocket (not WebRTC) because it runs
+// over plain HTTPS and works behind firewalls/routers that block WebRTC's UDP ports.
 import { useState } from "react";
 import { ConversationProvider, useConversation } from "@elevenlabs/react";
 import { Mic, PhoneOff, Loader2 } from "lucide-react";
@@ -35,8 +36,8 @@ function Inner({ agentId, dynamicVariables, size = "default", label = "Talk to a
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Could not start");
       conv.startSession({
-        conversationToken: json.token,
-        connectionType: "webrtc",
+        signedUrl: json.signedUrl,
+        connectionType: "websocket",
         dynamicVariables,
         onError: (m: unknown) => setError(typeof m === "string" ? m : "Connection error"),
       });

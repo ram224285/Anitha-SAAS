@@ -1,10 +1,10 @@
-// POST /api/agent-token {agentId?} - short-lived WebRTC token to talk to an agent in the browser.
+// POST /api/agent-token {agentId?} - short-lived signed WebSocket URL to talk to an agent in the browser.
 // Anonymous visitors (landing page demo) can only use the default agent and are rate limited.
 // Logged-in users can use the default agent or any agent set on one of their org's projects.
 import { NextResponse } from "next/server";
 import { env } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
-import { getConversationToken } from "@/lib/calling/elevenlabs";
+import { getConversationSignedUrl } from "@/lib/calling/elevenlabs";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 
 export async function POST(req: Request) {
@@ -27,7 +27,7 @@ export async function POST(req: Request) {
   if (!agentId) return NextResponse.json({ error: "No agent configured" }, { status: 503 });
 
   try {
-    return NextResponse.json({ token: await getConversationToken(agentId) });
+    return NextResponse.json({ signedUrl: await getConversationSignedUrl(agentId) });
   } catch (e) {
     console.error("agent token failed", e);
     return NextResponse.json({ error: "Could not start the conversation" }, { status: 502 });

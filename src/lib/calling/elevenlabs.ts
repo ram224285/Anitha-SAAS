@@ -66,3 +66,10 @@ export async function getConversationToken(agentId: string): Promise<string> {
   const res = await elevenlabs().conversationalAi.conversations.getWebrtcToken({ agentId });
   return res.token;
 }
+
+/** Signed WebSocket URL (valid ~15 min). WebSocket runs over normal HTTPS, so it works on
+ *  networks that block the UDP ports WebRTC needs. */
+export async function getConversationSignedUrl(agentId: string): Promise<string> {
+  const res = await elevenlabs().conversationalAi.conversations.getSignedUrl({ agentId });
+  return res.signedUrl;
+}
